@@ -9,7 +9,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Barrier, Thread
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -147,6 +147,80 @@ class HttpTransportProof(unittest.TestCase):
             finally:
                 server.shutdown()
                 worker.join()
+
+
+    def test_independent_devices_compete_for_final_reservation(self):
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        path = Path(temp)
+        database = path / "authority.db"
+        hub = AuthorityHub(database)
+        self.addCleanup(hub.db.close)
+        hub.seed("A", "stock", 1)
+        devices = ("device-a", "device-b")
+        tokens = {device: hub.issue_session("A", device, can_submit=True) for device in devices}
+        barrier = Barrier(2)
+
+        def reserve(device):
+            connection = AuthorityHub(database)
+            try:
+                barrier.wait(timeout=5)
+                try:
+                    connection.allocate("A", device, "stock", 1)
+                    return device, "allocated"
+                except ValueError as error:
+                    return device, str(error)
+            finally:
+                connection.db.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = dict(pool.map(reserve, devices))
+        self.assertCountEqual(results.values(), ["allocated", "AUTHORITY_LIMIT"])
+        winner = next(device for device in devices if results[device] == "allocated")
+        loser = next(device for device in devices if device != winner)
+        self.assertEqual(hub.db.execute("SELECT free FROM balances").fetchall(), [(0,)])
+        self.assertEqual(hub.db.execute("SELECT device, remaining FROM grants").fetchall(), [(winner, 1)])
+        self.assertEqual(hub.db.execute("SELECT COUNT(*) FROM operations").fetchone(), (0,))
+        queue = OfflineSale(path / (winner + ".db"), "A", 1)
+        self.addCleanup(queue.close)
+        payload = queue.sell(winner + "-sale", 1)
+        with ThreadingHTTPServer(("127.0.0.1", 0), endpoint(database)) as server:
+            worker = Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                def submit(device):
+                    request = Request(
+                        f"http://127.0.0.1:{server.server_port}/submit",
+                        json.dumps({"operation_id": device + "-sale", "payload": payload}).encode(),
+                        {"Authorization": f"Bearer {tokens[device]}", "Content-Type": "application/json"},
+                    )
+                    try:
+                        with urlopen(request, timeout=5) as response:
+                            return response.status, json.load(response)
+                    except HTTPError as error:
+                        with error:
+                            return error.code, json.load(error)
+
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    responses = dict(zip(devices, pool.map(submit, devices)))
+                self.assertEqual(responses[loser], (403, {"code": "SYNC_DENIED"}))
+                status, receipt = responses[winner]
+                self.assertEqual(status, 200)
+                self.assertEqual(receipt["revision"], 1)
+                self.assertEqual(submit(winner), (200, receipt))
+                queue.acknowledge(winner + "-sale", receipt)
+                self.assertEqual(queue.pending(), [])
+            finally:
+                server.shutdown()
+                worker.join()
+        reopened = AuthorityHub(database)
+        try:
+            self.assertEqual(reopened.db.execute("SELECT device, id FROM operations").fetchall(),
+                             [(winner, winner + "-sale")])
+            self.assertEqual(reopened.db.execute("SELECT remaining FROM grants").fetchall(), [(0,)])
+            self.assertEqual(reopened.db.execute("SELECT account, amount FROM journal ORDER BY account").fetchall(),
+                             [("cash", 100), ("cogs", 60), ("inventory", -60), ("revenue", -100)])
+        finally:
+            reopened.db.close()
 
     def test_tls_peer_verification_and_revoked_session(self):
         temp = self.enterContext(tempfile.TemporaryDirectory())
