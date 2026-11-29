@@ -3,8 +3,8 @@
   "repository": "bnmhywb32-spec/BN-MAHYOUB-V3",
   "branch": "proof/isolated-technology-2026-11-25",
   "base_sha": "6388fcd4f9050e98e5108d1551c0f481452563e8",
-  "last_content_commit": "790924f2840cde2278b94ab33cfdda6f68f67320",
-  "code_sha": "790924f2840cde2278b94ab33cfdda6f68f67320",
+  "last_content_commit": "b7c7c0c99550ff3eb03804761a538465a3a40220",
+  "code_sha": "b7c7c0c99550ff3eb03804761a538465a3a40220",
   "kind": "isolated_proof",
   "state": "unverified",
   "scope": "Comparative native SQLite and isolated local transport proofs with synthetic data; platform runtime and technology gates remain open",
@@ -290,6 +290,12 @@
       "source": "Owner-supplied Codex review",
       "result": "Native JVM and Dart passed; 6/6 builds are not runtime evidence. Queue/quota 1/1 and search 2/2 passed; in-memory search p95 5.890 ms. HTTP blocked. Platform equivalence, shared authority and CORE-005 remain open.",
       "restriction": "Historical supplied review, not a new execution or final signoff."
+    },
+    {
+      "name": "independent_device_reservation_contention",
+      "status": "unverified",
+      "commit": "b7c7c0c99550ff3eb03804761a538465a3a40220",
+      "result": "Added two independent SQLite connections competing for one reservation, separate device sessions and operation IDs over loopback HTTP, exact AUTHORITY_LIMIT and SYNC_DENIED assertions, replay and reopened journal checks. Not yet executed; not physical-device or platform equivalence evidence."
     }
   ],
   "blockers": [
@@ -297,13 +303,9 @@
     "Exercise user enrollment, branch-scoped and remote trust, release of offline reservations, recovery of revocation state, and production-grade independent checkpoints. Local auth, no oversell, settlement and stale-known-receipt rejection verified.",
     "CORE-005 partial; production prohibited"
   ],
-  "next_step": "Inspect exact rejection codes and independent-device final-unit contention; verify mutual TLS CI when evidence is available. Keep production enrollment outside isolated proof.",
+  "next_step": "Execute new reservation contention fixture and inspect CI evidence; then address equivalent platform runtime and independent-device integration.",
   "changed_files": [
-    "proofs/README.md",
-    "proofs/search/scoped_search.py",
-    "proofs/sync/authority_hub.py",
-    "proofs/sync/test_http_transport.py",
-    "proofs/sync/test_transport.py"
+    "proofs/sync/test_http_transport.py"
   ],
   "related_review": {
     "source": "Owner-supplied independent review, 2026-11-25",
