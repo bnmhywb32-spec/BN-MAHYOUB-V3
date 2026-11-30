@@ -293,9 +293,11 @@
     },
     {
       "name": "independent_device_reservation_contention",
-      "status": "unverified",
+      "status": "verified",
       "commit": "b7c7c0c99550ff3eb03804761a538465a3a40220",
-      "result": "Added two independent SQLite connections competing for one reservation, separate device sessions and operation IDs over loopback HTTP, exact AUTHORITY_LIMIT and SYNC_DENIED assertions, replay and reopened journal checks. Not yet executed; not physical-device or platform equivalence evidence."
+      "result": "GitHub Actions log confirms test_independent_devices_compete_for_final_reservation passed; 39 tests passed in 6.388s. Two independent SQLite connections and device sessions over loopback HTTP; exact AUTHORITY_LIMIT and SYNC_DENIED assertions, replay and reopened journal checks. Disk-backed settlement p95 1.888 ms (100 isolated sales). Not physical-device or platform equivalence evidence.",
+      "run_id": 46231612975,
+      "job_id": 141248434305
     }
   ],
   "blockers": [
@@ -303,7 +305,7 @@
     "Exercise user enrollment, branch-scoped and remote trust, release of offline reservations, recovery of revocation state, and production-grade independent checkpoints. Local auth, no oversell, settlement and stale-known-receipt rejection verified.",
     "CORE-005 partial; production prohibited"
   ],
-  "next_step": "Execute new reservation contention fixture and inspect CI evidence; then address equivalent platform runtime and independent-device integration.",
+  "next_step": "Address equivalent platform runtime and independent-device integration; inspect runtime matrix evidence and exact rejection contracts. CORE-005 remains open.",
   "changed_files": [
     "proofs/sync/test_http_transport.py"
   ],
