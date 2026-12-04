@@ -1,4 +1,4 @@
-name: V3 first Android preview
+name: V3 organization preview
 on:
   push:
     branches: ['preview/android-first-2026-12-04']
@@ -22,33 +22,34 @@ jobs:
           set -euo pipefail
           flutter config --no-analytics
           flutter create --org com.bnmahyoub --project-name v3preview --platforms=android preview_app
-          cp proofs/android-preview/main.dart preview_app/lib/main.dart
+          cp proofs/android-preview/{main,lab,organization}.dart preview_app/lib/
           cp proofs/platform-runtime/flutter_main.dart preview_app/lib/runtime.dart
           cp proofs/platform-runtime/proof_status*.dart preview_app/lib/
           cp proofs/android-preview/preview_test.dart preview_app/test/widget_test.dart
+          cp proofs/android-preview/organization_test.dart preview_app/test/organization_test.dart
           cd preview_app
           sed -i 's/android:label="v3preview"/android:label="بن مهيوب V3 تجريبي"/' android/app/src/main/AndroidManifest.xml
           # Keep the generated Kotlin namespace, but give this installation trial a distinct application ID.
           grep -q 'applicationId = "com.bnmahyoub.v3preview"' android/app/build.gradle.kts
-          sed -i 's/applicationId = "com.bnmahyoub.v3preview"/applicationId = "com.bnmahyoub.v3lab"/' android/app/build.gradle.kts
-          sed -i 's/بن مهيوب V3 تجريبي/بن مهيوب V3 مختبر/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/applicationId = "com.bnmahyoub.v3preview"/applicationId = "com.bnmahyoub.v3setup"/' android/app/build.gradle.kts
+          sed -i 's/بن مهيوب V3 تجريبي/بن مهيوب V3 تأسيس/' android/app/src/main/AndroidManifest.xml
           flutter pub add 'sqflite:2.4.1' 'sqflite_common:2.5.5' 'sqflite_common_ffi:2.3.4+4' 'sqflite_common_ffi_web:0.4.5+4'
           flutter analyze lib test
           flutter test --no-pub
-          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64 --build-name=0.0.1 --build-number=2
+          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64 --build-name=0.0.2 --build-number=3
           mkdir -p ../output
-          cp build/app/outputs/flutter-apk/app-debug.apk ../output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
+          cp build/app/outputs/flutter-apk/app-debug.apk ../output/BN-MAHYOUB-V3-preview-0.0.2.apk
           cd ../output
-          sha256sum BN-MAHYOUB-V3-preview-0.0.1-b2.apk > SHA256SUMS.txt
+          sha256sum BN-MAHYOUB-V3-preview-0.0.2.apk > SHA256SUMS.txt
       - name: Verify APK signature, identity and version
         shell: bash
         run: |
           set -euo pipefail
           tools="$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)"
-          apk=output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
+          apk=output/BN-MAHYOUB-V3-preview-0.0.2.apk
           "$tools/apksigner" verify --verbose --print-certs "$apk"
           "$tools/aapt" dump badging "$apk" | tee /tmp/v3-badging.txt
-          grep -F "package: name='com.bnmahyoub.v3lab' versionCode='2' versionName='0.0.1'" /tmp/v3-badging.txt
+          grep -F "package: name='com.bnmahyoub.v3setup' versionCode='3' versionName='0.0.2'" /tmp/v3-badging.txt
           grep -F "'arm64-v8a'" /tmp/v3-badging.txt
           grep -F "'x86_64'" /tmp/v3-badging.txt
       - name: Enable emulator acceleration
@@ -62,12 +63,12 @@ jobs:
           api-level: 35
           arch: x86_64
           script: |
-            adb install output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
-            adb shell am start -W -n com.bnmahyoub.v3lab/com.bnmahyoub.v3preview.MainActivity
-            adb shell pidof com.bnmahyoub.v3lab
+            adb install output/BN-MAHYOUB-V3-preview-0.0.2.apk
+            adb shell am start -W -n com.bnmahyoub.v3setup/com.bnmahyoub.v3preview.MainActivity
+            adb shell pidof com.bnmahyoub.v3setup
       - uses: actions/upload-artifact@v4
         with:
-          name: BN-MAHYOUB-V3-Android-preview-0.0.1-b2
+          name: BN-MAHYOUB-V3-Android-preview-0.0.2
           path: output/
           if-no-files-found: error
           retention-days: 7

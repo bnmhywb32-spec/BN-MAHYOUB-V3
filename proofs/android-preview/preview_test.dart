@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:v3preview/main.dart';
+import 'package:v3preview/lab.dart';
 
 void main() {
   testWidgets('shows no fabricated results before execution and displays returned data', (tester) async {

@@ -1,12 +1,12 @@
 {
   "task_id": "TECH-007-ISOLATED-COMPARATIVE-PROOF",
   "repository": "bnmhywb32-spec/BN-MAHYOUB-V3",
-  "branch": "proof/isolated-technology-2026-11-25",
+  "branch": "preview/android-first-2026-12-04",
   "base_sha": "6388fcd4f9050e98e5108d1551c0f481452563e8",
-  "last_content_commit": "b7c7c0c99550ff3eb03804761a538465a3a40220",
+  "last_content_commit": "2edf9dedd9c08d0ccb1c97736e8a7b8e466de4fe",
   "code_sha": "b7c7c0c99550ff3eb03804761a538465a3a40220",
-  "kind": "isolated_proof",
-  "state": "unverified",
+  "kind": "isolated_organization_preview",
+  "state": "implementing",
   "scope": "Comparative native SQLite and isolated local transport proofs with synthetic data; platform runtime and technology gates remain open",
   "acceptance": [
     "Both tracks use identical synthetic sale, journal, access, replay, failure, concurrency and persistence fixtures",
@@ -298,14 +298,34 @@
       "result": "GitHub Actions log confirms test_independent_devices_compete_for_final_reservation passed; 39 tests passed in 6.388s. Two independent SQLite connections and device sessions over loopback HTTP; exact AUTHORITY_LIMIT and SYNC_DENIED assertions, replay and reopened journal checks. Disk-backed settlement p95 1.888 ms (100 isolated sales). Not physical-device or platform equivalence evidence.",
       "run_id": 46231612975,
       "job_id": 141248434305
+    },
+    {
+      "name": "flutter_web_fractional_gate",
+      "status": "pass",
+      "run_id": 47258773199,
+      "commit": "8cd2c346ee9888ed7c043d8712b10644730f9cfa",
+      "restriction": "Isolated web fixture; not production approval"
+    },
+    {
+      "name": "android_preview_b2",
+      "status": "pass",
+      "run_id": 47258329967,
+      "commit": "2edf9dedd9c08d0ccb1c97736e8a7b8e466de4fe",
+      "restriction": "Emulator install and launch; physical phone unverified"
+    },
+    {
+      "name": "organization_preview_002",
+      "status": "pending",
+      "restriction": "Isolated synthetic data and simulated roles only"
     }
   ],
   "blockers": [
     "Hardware barcode/printing, browser eviction and first-install/upgrade behavior, power-loss guarantees, large-database latency, and matched V2 user-task evidence. Chromium incremental writes and offline reload are locally verified.",
     "Exercise user enrollment, branch-scoped and remote trust, release of offline reservations, recovery of revocation state, and production-grade independent checkpoints. Local auth, no oversell, settlement and stale-known-receipt rejection verified.",
-    "CORE-005 partial; production prohibited"
+    "CORE-005 partial; production prohibited",
+    "Stable privately controlled Android signing key needed for future in-place upgrades; separate lab ID used for this iteration."
   ],
-  "next_step": "Address equivalent platform runtime and independent-device integration; inspect runtime matrix evidence and exact rejection contracts. CORE-005 remains open.",
+  "next_step": "Verify organization SQLite tests, APK build and emulator launch, then owner phone acceptance. Independent technology approval and production gates remain open.",
   "changed_files": [
     "proofs/sync/test_http_transport.py"
   ],
