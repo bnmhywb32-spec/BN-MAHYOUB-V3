@@ -1,11 +1,11 @@
 {
   "task_id": "TECH-007-ISOLATED-COMPARATIVE-PROOF",
   "repository": "bnmhywb32-spec/BN-MAHYOUB-V3",
-  "branch": "preview/android-first-2026-12-04",
+  "branch": "preview/identity-foundation-2026-12-04",
   "base_sha": "6388fcd4f9050e98e5108d1551c0f481452563e8",
-  "last_content_commit": "2edf9dedd9c08d0ccb1c97736e8a7b8e466de4fe",
+  "last_content_commit": "f5e76c083b283fd15d4f5aeed9c030588081fe95",
   "code_sha": "b7c7c0c99550ff3eb03804761a538465a3a40220",
-  "kind": "isolated_organization_preview",
+  "kind": "isolated_identity_foundation",
   "state": "implementing",
   "scope": "Comparative native SQLite and isolated local transport proofs with synthetic data; platform runtime and technology gates remain open",
   "acceptance": [
@@ -317,15 +317,21 @@
       "name": "organization_preview_002",
       "status": "pending",
       "restriction": "Isolated synthetic data and simulated roles only"
+    },
+    {
+      "name": "identity_policy_staging",
+      "status": "pending",
+      "restriction": "Explicit local organization permission matrix only; no real authentication or branch-scoped session verification"
     }
   ],
   "blockers": [
     "Hardware barcode/printing, browser eviction and first-install/upgrade behavior, power-loss guarantees, large-database latency, and matched V2 user-task evidence. Chromium incremental writes and offline reload are locally verified.",
     "Exercise user enrollment, branch-scoped and remote trust, release of offline reservations, recovery of revocation state, and production-grade independent checkpoints. Local auth, no oversell, settlement and stale-known-receipt rejection verified.",
     "CORE-005 partial; production prohibited",
-    "Stable privately controlled Android signing key needed for future in-place upgrades; separate lab ID used for this iteration."
+    "Stable privately controlled Android signing key needed for future in-place upgrades; separate lab ID used for this iteration.",
+    "0.0.2 build pending at staging; O06/O14 and stable signing unresolved."
   ],
-  "next_step": "Verify organization SQLite tests, APK build and emulator launch, then owner phone acceptance. Independent technology approval and production gates remain open.",
+  "next_step": "Verify 0.0.2 first; then test staged centralized organization access policy and SQLite scope behavior. Review O06/O14 before implementing authentication.",
   "changed_files": [
     "proofs/sync/test_http_transport.py"
   ],

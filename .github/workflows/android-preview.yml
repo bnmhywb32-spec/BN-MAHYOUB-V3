@@ -22,11 +22,12 @@ jobs:
           set -euo pipefail
           flutter config --no-analytics
           flutter create --org com.bnmahyoub --project-name v3preview --platforms=android preview_app
-          cp proofs/android-preview/{main,lab,organization}.dart preview_app/lib/
+          cp proofs/android-preview/{main,lab,organization,org_access}.dart preview_app/lib/
           cp proofs/platform-runtime/flutter_main.dart preview_app/lib/runtime.dart
           cp proofs/platform-runtime/proof_status*.dart preview_app/lib/
           cp proofs/android-preview/preview_test.dart preview_app/test/widget_test.dart
           cp proofs/android-preview/organization_test.dart preview_app/test/organization_test.dart
+          cp proofs/android-preview/org_access_test.dart preview_app/test/org_access_test.dart
           cd preview_app
           sed -i 's/android:label="v3preview"/android:label="بن مهيوب V3 تجريبي"/' android/app/src/main/AndroidManifest.xml
           # Keep the generated Kotlin namespace, but give this installation trial a distinct application ID.

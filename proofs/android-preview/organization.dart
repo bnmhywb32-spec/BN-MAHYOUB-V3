@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:sqflite_common/sqlite_api.dart';
+import 'org_access.dart';
 
 typedef Record = Map<String, Object?>;
 class OrgError implements Exception {
@@ -49,41 +50,39 @@ class OrgStore {
     if(rows.length!=1) throw const OrgError('DENIED');
     return rows.single['id'] as String;
   }
-  Future<String> _role(DatabaseExecutor q,String company,String actor) async {
+  Future<void> _authorize(DatabaseExecutor q,String company,String actor,OrgPermission permission) async {
     final rows=await q.query('member',columns:['role'],where:'id=? AND company_id=?',whereArgs:[actor,company]);
-    if(rows.length!=1) throw const OrgError('DENIED');
-    return rows.single['role'] as String;
-  }
-  Future<void> _owner(DatabaseExecutor q,String company,String actor) async {
-    if(await _role(q,company,actor)!='owner') throw const OrgError('DENIED');
+    if(rows.length!=1 || !OrgAccess.allows(rows.single['role'] as String?,permission)){
+      throw const OrgError('DENIED');
+    }
   }
   Future<String> addBranch(String company,String actor,String name) => _write((tx) async {
-    await _owner(tx,company,actor); final n=_name(name); final id=_id();
+    await _authorize(tx,company,actor,OrgPermission.branchCreate); final n=_name(name); final id=_id();
     await tx.insert('branch',{'id':id,'company_id':company,'name':n,'name_key':n.toLowerCase()}); return id;
   });
   Future<String> addWarehouse(String company,String actor,String branch,String name) => _write((tx) async {
-    await _owner(tx,company,actor);
+    await _authorize(tx,company,actor,OrgPermission.warehouseCreate);
     final rows=await tx.query('branch',columns:['id'],where:'id=? AND company_id=?',whereArgs:[branch,company]);
     if(rows.isEmpty) throw const OrgError('INVALID_BRANCH');
     final n=_name(name); final id=_id();
     await tx.insert('warehouse',{'id':id,'company_id':company,'branch_id':branch,'name':n,'name_key':n.toLowerCase()}); return id;
   });
   Future<String> addMember(String company,String actor,String name,String role) => _write((tx) async {
-    await _owner(tx,company,actor);
+    await _authorize(tx,company,actor,OrgPermission.memberCreate);
     if(!['viewer','operator'].contains(role)) throw const OrgError('INVALID_ROLE');
     final n=_name(name); final id=_id();
     await tx.insert('member',{'id':id,'company_id':company,'name':n,'name_key':n.toLowerCase(),'role':role}); return id;
   });
   Future<List<Record>> branches(String company,String actor) => db.transaction((tx) async {
-    await _role(tx,company,actor);
+    await _authorize(tx,company,actor,OrgPermission.branchRead);
     return tx.query('branch',where:'company_id=?',whereArgs:[company],orderBy:'name_key');
   });
   Future<List<Record>> warehouses(String company,String actor) => db.transaction((tx) async {
-    await _role(tx,company,actor);
+    await _authorize(tx,company,actor,OrgPermission.warehouseRead);
     return tx.rawQuery('SELECT w.*, b.name AS branch_name FROM warehouse w JOIN branch b ON b.company_id=w.company_id AND b.id=w.branch_id WHERE w.company_id=? ORDER BY b.name_key,w.name_key',[company]);
   });
   Future<List<Record>> members(String company,String actor) => db.transaction((tx) async {
-    await _owner(tx,company,actor);
+    await _authorize(tx,company,actor,OrgPermission.memberRead);
     return tx.query('member',where:'company_id=?',whereArgs:[company],orderBy:'name_key');
   });
   Future<void> close()=>db.close();
