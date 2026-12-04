@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sqflite_common/sqlite_api.dart';
-import 'runtime.dart' show factory;
+import 'runtime.dart' as runtime show factory;
 import 'proof_status.dart';
 
 final maxMoney = BigInt.parse('9223372036854775807');
@@ -23,7 +23,7 @@ Future<void> rejects(Future<Object?> Function() action, String reason) async {
   }
   throw StateError('EXPECTED_REJECTION: $reason');
 }
-Future<Database> open() => factory().openDatabase('v3_fractional_gate_v1.db',
+Future<Database> open() => runtime.factory().openDatabase('v3_fractional_gate_v1.db',
   options: OpenDatabaseOptions(version: 1, onCreate: (db, _) async {
     await db.execute('CREATE TABLE stock(company TEXT PRIMARY KEY, qty INTEGER NOT NULL CHECK(qty>=0))');
     await db.execute('CREATE TABLE sales(id TEXT PRIMARY KEY, qty INTEGER NOT NULL, price TEXT NOT NULL, remaining INTEGER NOT NULL)');
