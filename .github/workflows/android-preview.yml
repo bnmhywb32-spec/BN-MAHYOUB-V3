@@ -10,7 +10,7 @@ jobs:
   apk:
     if: github.ref == 'refs/heads/preview/android-first-2026-12-04'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -28,17 +28,46 @@ jobs:
           cp proofs/android-preview/preview_test.dart preview_app/test/widget_test.dart
           cd preview_app
           sed -i 's/android:label="v3preview"/android:label="بن مهيوب V3 تجريبي"/' android/app/src/main/AndroidManifest.xml
+          # Keep the generated Kotlin namespace, but give this installation trial a distinct application ID.
+          grep -q 'applicationId = "com.bnmahyoub.v3preview"' android/app/build.gradle.kts
+          sed -i 's/applicationId = "com.bnmahyoub.v3preview"/applicationId = "com.bnmahyoub.v3lab"/' android/app/build.gradle.kts
+          sed -i 's/بن مهيوب V3 تجريبي/بن مهيوب V3 مختبر/' android/app/src/main/AndroidManifest.xml
           flutter pub add 'sqflite:2.4.1' 'sqflite_common:2.5.5' 'sqflite_common_ffi:2.3.4+4' 'sqflite_common_ffi_web:0.4.5+4'
           flutter analyze lib test
           flutter test --no-pub
-          flutter build apk --debug --no-pub --target-platform android-arm64
+          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64 --build-name=0.0.1 --build-number=2
           mkdir -p ../output
-          cp build/app/outputs/flutter-apk/app-debug.apk ../output/BN-MAHYOUB-V3-preview-0.0.1.apk
+          cp build/app/outputs/flutter-apk/app-debug.apk ../output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
           cd ../output
-          sha256sum BN-MAHYOUB-V3-preview-0.0.1.apk > SHA256SUMS.txt
+          sha256sum BN-MAHYOUB-V3-preview-0.0.1-b2.apk > SHA256SUMS.txt
+      - name: Verify APK signature, identity and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)"
+          apk=output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" | tee /tmp/v3-badging.txt
+          grep -F "package: name='com.bnmahyoub.v3lab' versionCode='2' versionName='0.0.1'" /tmp/v3-badging.txt
+          grep -F "'arm64-v8a'" /tmp/v3-badging.txt
+          grep -F "'x86_64'" /tmp/v3-badging.txt
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-v3-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch the same APK on Android 15
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install output/BN-MAHYOUB-V3-preview-0.0.1-b2.apk
+            adb shell am start -W -n com.bnmahyoub.v3lab/com.bnmahyoub.v3preview.MainActivity
+            adb shell pidof com.bnmahyoub.v3lab
       - uses: actions/upload-artifact@v4
         with:
-          name: BN-MAHYOUB-V3-Android-preview-0.0.1
+          name: BN-MAHYOUB-V3-Android-preview-0.0.1-b2
           path: output/
           if-no-files-found: error
           retention-days: 7
