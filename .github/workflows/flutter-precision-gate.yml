@@ -1,0 +1,34 @@
+name: V3 Flutter fractional web gate
+on:
+  push:
+    branches: ['preview/flutter-precision-gate-2026-12-04']
+    paths: ['proofs/flutter-precision-gate/**','.github/workflows/flutter-precision-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    if: github.ref == 'refs/heads/preview/flutter-precision-gate-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+      - name: Build and execute fractional financial proof in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter config --no-analytics
+          flutter create --project-name precision_gate --platforms=web gate_app
+          cp proofs/flutter-precision-gate/main.dart gate_app/lib/main.dart
+          cp proofs/platform-runtime/flutter_main.dart gate_app/lib/runtime.dart
+          cp proofs/platform-runtime/proof_status*.dart gate_app/lib/
+          cd gate_app
+          flutter pub add 'sqflite:2.4.1' 'sqflite_common:2.5.5' 'sqflite_common_ffi:2.3.4+4' 'sqflite_common_ffi_web:0.4.5+4'
+          dart run sqflite_common_ffi_web:setup
+          flutter analyze lib
+          flutter build web
+          python3 -m pip install --disable-pip-version-check playwright==1.52.0
+          python3 ../proofs/platform-runtime/web_reload.py build/web --lock-name bn-v3-flutter-runtime-v1
